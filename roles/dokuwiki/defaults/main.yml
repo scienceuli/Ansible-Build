@@ -1,0 +1,43 @@
+---
+# roles/dokuwiki/defaults/main.yml
+#
+# DokuWiki (official image github.com/dokuwiki/docker, php:8.4-apache) as a
+# docker compose stack with a single container. No database: pages, media,
+# users and config all live in the /storage volume (dokuwiki_storage_dir).
+# The nginx container (roles nginx/certbot, configured on the docker host via
+# nginx_proxies) terminates TLS and proxies to <dokuwiki_name>:8080 over the
+# shared docker network.
+
+# Required, set in host_vars (no sane default):
+#   dokuwiki_domain   - public FQDN, e.g. wiki.example.com
+#   dokuwiki_network  - docker network shared with the nginx container
+#                       (the docker host's docker_network_name)
+
+# Container name = nginx upstream (dest_hostname), compose project, directory
+dokuwiki_name: "dokuwiki"
+
+# "stable" follows the latest stable release; pin a dated tag (e.g.
+# "2025-05-14b") for reproducible deploys. Tags: hub.docker.com/r/dokuwiki/dokuwiki
+dokuwiki_image: "dokuwiki/dokuwiki"
+dokuwiki_image_tag: "stable"
+# Pull the image again (moving tag "stable"): -e dokuwiki_update=true
+dokuwiki_update: false
+
+dokuwiki_compose_dir: "/opt/docker/{{ dokuwiki_name }}"
+# Mounted at /storage: data/ (pages, media, ...), conf/, plugins, templates
+dokuwiki_storage_dir: "{{ dokuwiki_compose_dir }}/storage"
+
+# The container starts as root, chowns /storage to www-data (33) and runs
+# Apache as www-data. Set dokuwiki_user (e.g. "1000:1000") to run the whole
+# container as that uid instead - the storage dir is then owned by it.
+dokuwiki_user: ""
+dokuwiki_storage_uid: "{{ (dokuwiki_user | split(':') | first) if dokuwiki_user else 33 }}"
+
+dokuwiki_restart_policy: "unless-stopped"
+dokuwiki_timezone: "Europe/Berlin"
+dokuwiki_php_memory_limit: "256M"
+# Max. upload size; keep the nginx client_max_body_size of the vhost in sync
+dokuwiki_php_upload_limit: "128M"
+
+# Any further env vars for the container
+dokuwiki_extra_env: {}

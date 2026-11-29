@@ -1,0 +1,3 @@
+---
+# The database (role mariadb) runs before this role in playbooks/bookstack.yml.
+dependencies: []

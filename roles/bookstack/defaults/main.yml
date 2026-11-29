@@ -1,0 +1,11 @@
+---
+bookstack_description: BookStack
+bookstack_data_dir: /usr/share/{{ bookstack_hostname }}
+# pull on every run: a rebuilt image behind the same tag (PHP fixes) gets deployed
+bookstack_pull: true
+bookstack_puid: "1000"
+bookstack_pgid: "1000"
+bookstack_timezone: "{{ timezone | default('Etc/UTC') }}"
+bookstack_app_key: "{{ vault_bookstack_app_key }}"
+bookstack_db_port: "3306"
+bookstack_mail_from_name: "{{ bookstack_description }}"

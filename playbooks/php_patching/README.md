@@ -30,8 +30,9 @@ Scan of all hosts on 2026-10-21 (`check.yml`):
 | hertz | native `php8.1-fpm`, cli, cgi | Ubuntu package 8.1.2-1ubuntu2.11 | 8.1 | fpm stopped 2026-10-21, packages updated to `8.1.2-1ubuntu2.28` (USN-8948-1) on 2026-10-22, **removed 2026-11-02** with the native Nextcloud environment. The host also had **292 pending security updates** (openssh, openssl, libc6, Docker 24 → 29) - procedure: [UPDATE.md](../../inventories/host_vars/hertz/UPDATE.md) |
 | dirac | `nextcloud-app` | `nextcloud:31-apache` | 8.3.30 | Nextcloud 31 is EOL, its image isn't rebuilt any more → **upgrade to 32** (role default now `32-apache`) |
 | gauss | `wordpress` | `vfllwp_wordpress` (built 2025-09 from `wordpress:latest`) | 8.3.25 | not managed here → reinstall, see [../vfll_wordpress/README.md](../vfll_wordpress/README.md) |
+| faraday | `book01` | `lscr.io/linuxserver/bookstack:v26.09.3-ls301` (Alpine, added 2026-11-28) | 8.5.13 (fixed) | new image tag → `bookstack.yml -l faraday,faraday_bookstack -t bookstack` |
 
-No PHP on backup, bbb, bohr, curie, euler, faraday, joule, noether (apache2
+No PHP on backup, bbb, bohr, curie, euler, joule, noether (apache2
 without PHP). raspizero/raspitwo were offline - check them when they're up.
 
 ### Status on release day

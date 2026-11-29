@@ -1,0 +1,38 @@
+---
+# roles/dokuwiki/tasks/main.yml
+
+- name: Ensure required variables are set
+  ansible.builtin.assert:
+    that:
+      - dokuwiki_domain is defined
+      - dokuwiki_network is defined
+    fail_msg: "dokuwiki_domain and dokuwiki_network must be set in host_vars."
+
+- name: Ensure compose directory exists
+  ansible.builtin.file:
+    path: "{{ dokuwiki_compose_dir }}"
+    state: directory
+    mode: "0755"
+
+# Private (users.auth.php with password hashes, acl): nginx doesn't mount it
+- name: Ensure storage directory exists
+  ansible.builtin.file:
+    path: "{{ dokuwiki_storage_dir }}"
+    state: directory
+    owner: "{{ dokuwiki_storage_uid }}"
+    group: "{{ dokuwiki_storage_uid }}"
+    mode: "0750"
+
+- name: Deploy docker-compose.yml
+  ansible.builtin.template:
+    src: docker-compose.yml.j2
+    dest: "{{ dokuwiki_compose_dir }}/docker-compose.yml"
+    mode: "0644"
+  register: dokuwiki_compose_file
+
+- name: Pull and (re)start DokuWiki via docker compose
+  community.docker.docker_compose_v2:
+    project_src: "{{ dokuwiki_compose_dir }}"
+    state: present
+    remove_orphans: true
+    pull: "{{ 'always' if (dokuwiki_update | bool) else 'missing' }}"

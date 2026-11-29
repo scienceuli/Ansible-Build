@@ -1,0 +1,28 @@
+{{ ansible_managed | comment }}
+name: "{{ dokuwiki_name }}"
+
+services:
+  dokuwiki:
+    image: "{{ dokuwiki_image }}:{{ dokuwiki_image_tag }}"
+    container_name: "{{ dokuwiki_name }}"
+    restart: "{{ dokuwiki_restart_policy }}"
+{% if dokuwiki_user %}
+    user: "{{ dokuwiki_user }}"
+{% endif %}
+    environment:
+      PHP_TIMEZONE: "{{ dokuwiki_timezone }}"
+      PHP_MEMORYLIMIT: "{{ dokuwiki_php_memory_limit }}"
+      PHP_UPLOADLIMIT: "{{ dokuwiki_php_upload_limit }}"
+{% for key, value in dokuwiki_extra_env.items() %}
+      {{ key }}: "{{ value }}"
+{% endfor %}
+    volumes:
+      - "{{ dokuwiki_storage_dir }}:/storage"
+    # No host port: reached by the nginx container as {{ dokuwiki_name }}:8080
+    networks:
+      - proxy
+
+networks:
+  proxy:
+    name: "{{ dokuwiki_network }}"
+    external: true

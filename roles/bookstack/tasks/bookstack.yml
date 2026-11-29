@@ -1,0 +1,42 @@
+---
+- name: Ensure {{ role_name }} data dir exists
+  ansible.builtin.file:
+    path: "{{ bookstack_data_dir }}"
+    state: directory
+    owner: "{{ bookstack_puid }}"
+    group: "{{ bookstack_pgid }}"
+    mode: "0750"
+
+# https://docs.linuxserver.io/images/docker-bookstack/
+- name: Start {{ role_name }} container {{ bookstack_hostname }}
+  community.docker.docker_container:
+    name: "{{ bookstack_hostname }}"
+    labels:
+      description: "{{ bookstack_description }}"
+    image: "{{ bookstack_image }}"
+    pull: "{{ bookstack_pull }}"
+    restart_policy: unless-stopped
+    env:
+      PUID: "{{ bookstack_puid }}"
+      PGID: "{{ bookstack_pgid }}"
+      TZ: "{{ bookstack_timezone }}"
+      APP_URL: "{{ bookstack_app_url }}"
+      APP_KEY: "{{ bookstack_app_key }}"
+      DB_HOST: "{{ bookstack_db_hostname }}"
+      DB_PORT: "{{ bookstack_db_port }}"
+      DB_USERNAME: "{{ bookstack_db_user }}"
+      DB_PASSWORD: "{{ bookstack_db_password }}"
+      DB_DATABASE: "{{ bookstack_db_name }}"
+      MAIL_DRIVER: "{{ bookstack_mail_driver }}"
+      MAIL_HOST: "{{ bookstack_mail_hostname }}"
+      MAIL_PORT: "{{ bookstack_mail_port }}"
+      MAIL_FROM: "{{ bookstack_mail_from }}"
+      MAIL_FROM_NAME: "{{ bookstack_mail_from_name }}"
+      MAIL_USERNAME: "{{ bookstack_mail_username }}"
+      MAIL_PASSWORD: "{{ bookstack_mail_password }}"
+      MAIL_ENCRYPTION: "{{ bookstack_mail_encryption }}"
+    # uploads, images, themes, logs and the generated .env
+    volumes:
+      - "{{ bookstack_data_dir }}:/config"
+    networks:
+      - name: "{{ docker_network_name }}"

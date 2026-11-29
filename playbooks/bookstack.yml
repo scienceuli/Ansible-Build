@@ -1,0 +1,27 @@
+# BookStack (roles/mariadb + roles/bookstack), one inventory host per instance
+# plus its docker host. Limit to both, e.g.
+#   task play -i inventories playbooks/bookstack.yml -l faraday,faraday_bookstack
+# Order: the network must exist before the containers join it; the database
+# before BookStack (it migrates on start); the nginx vhost comes last
+# (nginx_resolver on the host, a missing upstream only gives a 502).
+- name: Docker + shared network on the docker hosts
+  hosts: bookstack_docker_hosts
+  roles:
+    - docker_network
+
+- name: Deploy BookStack
+  hosts: bookstack
+  become: true
+  roles:
+    - role: mariadb
+      tags: mariadb
+    - role: bookstack
+      tags: bookstack
+
+- name: Reverse proxy + TLS on the docker hosts (nginx_proxies in host_vars/<host>)
+  hosts: bookstack_docker_hosts
+  roles:
+    - role: certbot
+      tags: certbot
+    - role: nginx
+      tags: nginx
